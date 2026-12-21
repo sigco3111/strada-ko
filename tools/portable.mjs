@@ -11,7 +11,7 @@ const modulePath=html.match(/<script[^<>]*src="\.\/(assets\/[^"]+?\.js)"/)?.[1]
 const stylesPath=html.match(/<link[^<>]*href="\.\/(assets\/[^"]+?\.css)"/)?.[1]
 if(!modulePath||!stylesPath)throw Error('Missing production files. Run the Vite build first.')
 const css=await readFile('dist/'+stylesPath,'utf8')
-const licence=await readFile('node_modules/three/LICENSE','utf8')+'\nQR Code Generator\n'+await readFile('QR-LICENSE.txt','utf8')
+const licence=(await Promise.all(['LICENSE','THREE-LICENSE.txt','QR-LICENSE.txt','public/licenses/OFL-NotoSansKR.txt'].map(name=>readFile(name,'utf8')))).join('\n\n')
 // The first plate is visible even as the browser parses the offline archive.
 const poster='data:image/webp;base64,'+(await readFile('dist/plates/2.webp')).toString('base64')
 const initial=html.replace(/src="\.?\/plates\/2\.webp"/,'src="'+poster+'"').replace(/<script[^<>]*src="\.\/assets\/[^"]+?\.js"><\/script>/,'')
@@ -29,7 +29,7 @@ order.push(modulePath)
 const temporary=folder+'/Strada.partial'
 const handle=await open(temporary,'w')
 try{
-  await handle.writeFile(initial+'\n<!-- Three.js\n'+licence+'\n-->\n')
+  await handle.writeFile(initial+'\n<!-- License notices\n'+licence+'\n-->\n')
   for(const name of order){
     const type=kinds[extname(name)]||'application/octet-stream'
     let contents=await readFile('dist/'+name)
@@ -56,7 +56,7 @@ async function boot(){
     return a
   }
   try{
-    if(!('DecompressionStream' in window))throw new Error('Open this game in a recent browser with gzip support.')
+    if(!('DecompressionStream' in window))throw new Error('gzip을 지원하는 최신 브라우저에서 열어 주세요.')
     const list=document.querySelectorAll('script[data-file]')
     let index=0,entry
     for(const node of list){
@@ -77,7 +77,7 @@ async function boot(){
   }catch(error){
     screen.hidden=false
     screen.className='error'
-    label.textContent='The offline game could not start. '+error.message
+    label.textContent='오프라인 게임을 시작하지 못했습니다. 최신 브라우저에서 다시 열어 주세요.'
     console.error(error)
   }
 }

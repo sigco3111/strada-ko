@@ -42,7 +42,10 @@ const names=distFiles.filter(f=>f.isFile()).map(f=>path.relative('dist',path.joi
 const style=names.find(n=>n.endsWith('.css'))
 const js=names.find(n=>n.endsWith('.js'))
 assert.equal(names.filter(n=>n.endsWith('.js')).length,1,'unexpected external chunks')
-assert.deepEqual(new Set(names.filter(n=>!n.endsWith('.html')&&!n.endsWith('.css'))),ordered)
+const notices=names.filter(n=>n.startsWith('licenses/'))
+assert.equal(notices.length,4,'license notices in static output')
+for(const n of notices)assert(html.includes(await readFile('dist/'+n,'utf8')),'offline license missing '+n)
+assert.deepEqual(new Set(names.filter(n=>!n.startsWith('licenses/')&&!n.endsWith('.html')&&!n.endsWith('.css'))),ordered)
 assert(html.includes('<style>'+await readFile('dist/'+style,'utf8')+'</style>'))
 assert(!/@import|url\(\s*['"]?https?:/.test(await readFile('dist/'+style,'utf8')))
 let entry,progress=0
