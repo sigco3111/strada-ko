@@ -4,16 +4,17 @@ import {scanCode} from './invite-qr.js'
 import {sections,stageAt,STAGE,LENGTH,clamp} from './route.js'
 import {lineup} from './motor.js'
 import {icon} from './icons.js'
+import {placeName} from './ko.js'
 
 const hostStore='strada-host-v1',roomStore='strada-drive-v1'
 const $=id=>document.getElementById(id)
 const errors={
-  request:'Check the invitation code and try again.',
-  network:'Could not reach the lobby. Check your connection and try again.',
-  offline:'The private server is unavailable on this version.',
-  busy:'A drive is already open. Replacing it disconnects both drivers.',
-  away:'The second driver went offline. Wait for them or make a new invite.',
-  closed:'This invitation is closed, full or expired. Ask the host for a new one.'
+  request:'초대 코드를 확인한 뒤 다시 시도하세요.',
+  network:'대기실에 연결하지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.',
+  offline:'이 버전에서는 비공개 주행 서버를 사용할 수 없습니다.',
+  busy:'이미 열린 주행이 있습니다. 새 주행을 열면 두 사람의 연결이 끊깁니다.',
+  away:'동료의 연결이 끊겼습니다. 기다리거나 새 초대를 만드세요.',
+  closed:'초대가 닫혔거나 인원이 찼거나 만료됐습니다. 호스트에게 새 초대를 요청하세요.'
 }
 function remember(area,name,value){
   try{
@@ -25,11 +26,11 @@ function remember(area,name,value){
 const row=(action,label,art,primary=false)=>'<button data-action="duo-'+action+'" class="row duplex'+(primary?' entry':'')+'">'+
   icon(art)+'<span>'+label+'</span></button>'
 function pairCode(code){return '<strong class="pairCode">'+code.slice(0,2)+' '+code.slice(2)+'</strong>'}
-const offline='Open the online version of Strada to join a private drive.'
+const offline='비공개 주행에 참여하려면 전용 서버가 있는 온라인 버전을 여세요.'
 export class Duo{
   constructor(app,staging=false){
     this.app=app
-    this.online=!staging&&/^https?:$/.test(location.protocol)
+    this.online=!staging&&import.meta.env?.MODE!=='pages'&&/^https?:$/.test(location.protocol)
     this.sector=0
     this.notice=''
     this.code=''
@@ -92,7 +93,7 @@ export class Duo{
     const join=op==='join'
     if(join){
       this.code=normalizeCode($('driveCode')?.value||'')
-      if(!this.code){this.notice='Enter the 12 characters from the host.';this.refresh(true);$('driveCode')?.focus();return}
+      if(!this.code){this.notice='호스트에게 받은 12자리 코드를 입력하세요.';this.refresh(true);$('driveCode')?.focus();return}
     }
     this.busy=true
     this.showUrl=false
@@ -119,7 +120,7 @@ export class Duo{
       this.link=null
       this.replace=e.message==='busy'
       if(op==='resume'&&e.message==='closed')this.forgetDrive()
-      this.notice=op==='create'&&e.message==='closed'?'This device needs a valid host pass.':errors[e.message]||errors.network
+      this.notice=op==='create'&&e.message==='closed'?'이 기기에는 유효한 호스트 패스가 필요합니다.':errors[e.message]||errors.network
     }finally{
       if(!this.link||this.link===l){this.busy=false;this.refresh(true)}
     }
@@ -154,12 +155,12 @@ export class Duo{
     s.pair.suspended=!!a.menu.page||document.hidden
     const delay=this.startDelay
     const awaiting=!s.pair.target&&delay> -1700
-    const value=delay>0?delay>3030?'Ready':String(Math.ceil(delay/1000)):awaiting?'Connecting':delay> -850?'Go':''
+    const value=delay>0?delay>3030?'준비':String(Math.ceil(delay/1000)):awaiting?'연결 중':delay> -850?'출발':''
     const flag=$('duoCount')
     if(flag){
       if(flag.textContent!==value){
         flag.textContent=value
-        if(value&&value!=='Connecting')a.audio.cue(value==='Go'?'confirm':'tap')
+        if(value&&value!=='연결 중')a.audio.cue(value==='출발'?'confirm':'tap')
       }
       flag.hidden=!value
     }
@@ -181,9 +182,9 @@ export class Duo{
     const distance=gap>(a.prefs.imperial?1100:900)?
       (gap/(a.prefs.imperial?5280:1000)).toFixed(1)+(a.prefs.imperial?' mi':' km'):gap+(a.prefs.imperial?' ft':' m')
     const stale=performance.now()-l.lastFrame>2600
-    const msg=stale||!t.active?(this.locked?'Joining':'Reconnecting'):
-      t.finished?'At the finish':t.paused?'Paused':t.wrecked?'Recovering':
-      gap<3?'Alongside':distance+(d>0?' ahead':' behind')
+    const msg=stale||!t.active?(this.locked?'참가 중':'다시 연결 중'):
+      t.finished?'도착':t.paused?'일시 정지':t.wrecked?'차량 복구 중':
+      gap<3?'나란히 주행 중':distance+(d>0?' 앞':' 뒤')
     return (l.host?'P2':'P1')+'  ·  '+msg
   }
   forgetDrive(){
@@ -202,7 +203,7 @@ export class Duo{
     this.forgetDrive()
     if(s.pair){
       a.restart(Math.min(location,LENGTH-7),'drive')
-      a.hud.toast(reason==='network'?'Connection lost. Back in solo.':'Private drive ended',3.2)
+      a.hud.toast(reason==='network'?'연결이 끊겨 혼자 주행으로 돌아갑니다.':'비공개 주행 종료',3.2)
     }else if(reason){
       this.notice=errors[reason]||errors.closed
       this.refresh(true)
@@ -232,7 +233,7 @@ export class Duo{
     s.l=t.l>=0?-1.73:1.73
     if(peer.life===life)peer.resetCar()
     this.locked=false
-    a.hud.toast('Back together',1.8)
+    a.hud.toast('동료 곁으로 이동했습니다',1.8)
     l.wake()
   }
   async act(name,step){
@@ -253,15 +254,15 @@ export class Duo{
       const url=this.invitation
       try{
         await navigator.clipboard.writeText(url)
-        this.notice='Invite link copied'
+        this.notice='초대 링크를 복사했습니다'
       }catch{
         this.showUrl=true
-        this.notice='Select the invitation link to copy it.'
+        this.notice='초대 링크를 선택해 복사하세요.'
       }
       this.refresh(true);$('inviteUrl')?.select();return
     }
     if(name==='share'&&this.waiting){
-      try{await navigator.share({title:'Strada · Private drive',url:this.invitation})}
+      try{await navigator.share({title:'스트라다 · 비공개 주행',url:this.invitation})}
       catch(e){if(e.name!=='AbortError')return this.act('copy')}
       return
     }
@@ -271,14 +272,14 @@ export class Duo{
       this.busy=true
       if($('driveCode'))this.code=normalizeCode($('driveCode').value)
       this.refresh(true)
-      try{await a.select((a.state.carId+step+3)%3)}catch{this.notice='Car unavailable. Try again.'}
+      try{await a.select((a.state.carId+step+3)%3)}catch{this.notice='차량을 불러오지 못했습니다. 다시 시도하세요.'}
       finally{this.busy=false}
     }
     if(name==='remember'){
       remember('localStorage',hostStore,this.saved?null:this.host)
       this.saved=remember('localStorage',hostStore)===this.host
     }
-    if(name==='forget'&&!this.confirmForget){this.confirmForget=true;this.notice='You’ll need the original host pass to create another invitation.';this.refresh(true);return}
+    if(name==='forget'&&!this.confirmForget){this.confirmForget=true;this.notice='초대를 다시 만들려면 원본 호스트 패스가 필요합니다.';this.refresh(true);return}
     this.confirmForget=false
     if(name==='forget'){
       remember('localStorage',hostStore,null);remember('sessionStorage',hostStore,null)
@@ -293,38 +294,38 @@ export class Duo{
   markup(adjust){
     const l=this.link
     let body=''
-    const car=adjust('duo-car','My car',lineup[this.app.state.carId].name,'car')
+    const car=adjust('duo-car','내 차량',lineup[this.app.state.carId].name,'car')
     if(!this.online)return '<div class="stack"><p class="driveNote">'+offline+'</p></div>'
     if(this.busy){
-      body='<p class="driveNote" role="status">Preparing the drive…</p>'
+      body='<p class="driveNote" role="status">주행을 준비하는 중…</p>'
     }else if(l?.linked){
       const pin=l.pin
-      const location=sections[l.setup.sector].name
+      const location=placeName(sections[l.setup.sector].name)
       if(pin){
-        body='<p class="driveLead">'+(l.host?'Check both screens':'Waiting for the host')+'</p>'+
-          '<div class="verifyDrive">'+pairCode(pin)+'<p class="driveNote">'+(l.host?'Start only if the other driver sees these digits.':'Show these digits to the host to confirm your place.')+'</p></div>'+
-          (l.host?row('admit','Start together','resume',true):'')+
-          '<p class="driveNote">'+location+' · Two drivers</p>'
+        body='<p class="driveLead">'+(l.host?'두 화면 확인':'호스트를 기다리는 중')+'</p>'+
+          '<div class="verifyDrive">'+pairCode(pin)+'<p class="driveNote">'+(l.host?'동료 화면의 숫자가 같을 때만 출발하세요.':'참가자를 확인할 수 있도록 호스트에게 이 숫자를 보여 주세요.')+'</p></div>'+
+          (l.host?row('admit','함께 출발','resume',true):'')+
+          '<p class="driveNote">'+location+' · 2인 주행</p>'
       }else if(l.host){
-        body='<div class="inviteBlock">'+scanCode(this.invitation)+'<div><span class="driveTag">Invitation code</span>'+
-          '<strong class="roomCode">'+roomText(l.code)+'</strong><p class="driveNote">'+location+' · <span id="expiry"></span> left</p></div></div>'+
-          row('copy','Copy invite link','duoCopy',true)+(navigator.share?row('share','Share invitation','duoShare'):'')+
-          (this.showUrl?'<input id="inviteUrl" readonly aria-label="Invitation link">':'')
+        body='<div class="inviteBlock">'+scanCode(this.invitation)+'<div><span class="driveTag">초대 코드</span>'+
+          '<strong class="roomCode">'+roomText(l.code)+'</strong><p class="driveNote">'+location+' · <span id="expiry"></span> 남음</p></div></div>'+
+          row('copy','초대 링크 복사','duoCopy',true)+(navigator.share?row('share','초대 공유','duoShare'):'')+
+          (this.showUrl?'<input id="inviteUrl" readonly aria-label="초대 링크">':'')
       }
-      if(l.failures)body+='<p class="driveNote">Reconnecting…</p>'
-      body+=row('cancel',l.host?'Cancel invitation':'Leave lobby','close')
+      if(l.failures)body+='<p class="driveNote">다시 연결 중…</p>'
+      body+=row('cancel',l.host?'초대 취소':'대기실 나가기','close')
     }else if(this.joinForm){
-      body='<label for="driveCode" class="driveTag">Invitation code</label>'+
+      body='<label for="driveCode" class="driveTag">초대 코드</label>'+
         '<input id="driveCode" placeholder="XXXX XXXX XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="160" enterkeyhint="go" value="'+normalizeCode(this.code)+'">'+
-        row('join','Request to join','duo',true)+car+
-        (this.host?row('switch','Host instead','duoKey'):'')+
-        '<p class="driveNote">Enter a code or open an invite link. You’ll see four matching digits before either car joins the road.</p>'
+        row('join','참가 요청','duo',true)+car+
+        (this.host?row('switch','호스트로 전환','duoKey'):'')+
+        '<p class="driveNote">코드를 입력하거나 초대 링크를 여세요. 두 화면의 4자리 숫자가 일치하는지 확인한 뒤 출발합니다.</p>'
     }else{
-      body=(this.replace?row('replace','Replace open drive','restart',true):row('create','Create invitation','duo',true))+
-        adjust('duo-sector','Start',sections[this.sector].name,'pin')+car+
-        row('remember',this.saved?'Saved on this device':'Remember this device',this.saved?'check':'duoKey')+
-        '<div class="extraDuo">'+row('switch','Join with code','duoCopy')+row('forget',this.confirmForget?'Forget now':'Forget host pass','close')+'</div>'+
-        '<p class="driveNote">Two cars on a private road. Both see your weather and lighting.</p>'
+      body=(this.replace?row('replace','열린 주행 교체','restart',true):row('create','초대 만들기','duo',true))+
+        adjust('duo-sector','출발 구간',placeName(sections[this.sector].name),'pin')+car+
+        row('remember',this.saved?'이 기기에 저장됨':'이 기기에 저장',this.saved?'check':'duoKey')+
+        '<div class="extraDuo">'+row('switch','코드로 참가','duoCopy')+row('forget',this.confirmForget?'지금 지우기':'호스트 패스 지우기','close')+'</div>'+
+        '<p class="driveNote">두 차량만 달리는 도로입니다. 두 사람에게 같은 날씨와 조명이 적용됩니다.</p>'
     }
     if(this.notice)body='<p class="driveMessage" role="status">'+this.notice+'</p>'+body
     return '<div class="stack lobbyBody">'+body+'</div>'

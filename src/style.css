@@ -417,3 +417,21 @@ kbd{font:450 1em/1 Bahnschrift,"Segoe UI",sans-serif;display:inline-flex;align-i
  .garage .dataRows span{font-size:11px;letter-spacing:.04em}
  :is(.garage,.workshop) .row{min-height:clamp(38px,5.25vh,56px)}
 }
+
+
+/* Latin digits and original wordmark keep their original fonts. */
+@font-face{
+  font-family:"Strada Hangul";
+  src:url("./fonts/StradaHangul.woff") format("woff");
+  font-display:swap;
+  font-style:normal;
+  font-weight:100 900;
+  unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;
+}
+:lang(ko) body,:lang(ko) #load{font-family:"Strada Hangul",Bahnschrift,"Arial Narrow","Segoe UI",Arial,sans-serif;word-break:keep-all}
+:lang(ko) .panel h1{letter-spacing:-.045em;transform:none;white-space:normal;line-height:1.13}
+:lang(ko) .row,:lang(ko) .row>.end,:lang(ko) .kicker,
+:lang(ko) #load .routeName,:lang(ko) #place,:lang(ko) #discipline{letter-spacing:.005em}
+:lang(ko) .photo .tip{line-height:1.4;max-width:min(29em,calc(100% - 2 * var(--edge)))}
+
+:lang(ko) #units{text-transform:none}

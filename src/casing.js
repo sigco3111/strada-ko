@@ -81,7 +81,8 @@ export function stepCasing(s,w,i,dt,speed,load,move){
   // Keep the lost rolling radius separate from the height of the road.
   w.fold=fold*((s.carId===2?.028:.019)+.011*w.shred+.004*w.hammer)
 }
-export function tyreMessage(s){
+const englishNote=(count,index,low)=>count?count===1?wheelLabels[index]+' tyre burst':count+' tyres burst':low>=0?wheelLabels[low]+' losing pressure':''
+export function tyreMessage(s,format=englishNote){
   const wheels=s.ride?.wheels
   if(!wheels)return ''
   let low=-1,count=0,index=0
@@ -90,6 +91,5 @@ export function tyreMessage(s){
     if(w?.burst){index=i;count++}
     else if(w?.pressure<.81&&(low<0||w.pressure<wheels[low].pressure))low=i
   }
-  if(count)return count===1?wheelLabels[index]+' tyre burst':count+' tyres burst'
-  return low>=0?wheelLabels[low]+' losing pressure':''
+  return format(count,index,low)
 }

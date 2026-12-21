@@ -1,4 +1,5 @@
 import {STAGE,sections,timeStr} from './route.js'
+import {placeName,sectorLabel} from './ko.js'
 
 const key='strada-passo-sera-sectors-1'
 const full=sections.length
@@ -47,7 +48,7 @@ export class SectorBook {
   notice(s,trial,pref){
     const last=this.outcome(s,trial,pref).rows.at(-1)
     if(!last)return ''
-    return 'Sector '+s.sector+'   ·   '+timeStr(last.elapsed)+(last.delta!=null?'   '+diff(last.delta)+' s':'')
+    return s.sector+'구간'+'   ·   '+timeStr(last.elapsed)+(last.delta!=null?'   '+diff(last.delta)+' s':'')
   }
   table(s,trial,p){
     const result=s.finished&&this.result?this.result:this.outcome(s,trial,p.rival)
@@ -59,10 +60,10 @@ export class SectorBook {
     const form=(label,elapsed,top,gap,record=false)=>
       '<tr><th scope="row">'+label+'</th><td class="'+(record?'record':'')+'">'+timeStr(elapsed)+'</td>'+
       '<td class="'+(comparison?tone(gap):'')+'">'+(comparison?diff(gap):speed(top,p.imperial))+'</td></tr>'
-    const best=s.racing&&this.ideal?'<p class="ideal">Best sectors combined <b>'+timeStr(this.ideal)+'</b></p>':''
-    return '<table class="lapChart"><thead><tr><th>Sector</th><th>Time</th><th>'+(comparison?'vs ':'')+name+'</th></tr></thead>'+
-      '<tbody>'+rows.map(v=>form(sections[v.i].name,v.elapsed,v.peak,v.delta,v.gain)).join('')+'</tbody>'+
-      '<tfoot>'+form('Total',total,peak,delta)+'</tfoot></table>'+
-      (any?'<p class="recordNote">Gold marks a faster personal sector.</p>':'')+best
+    const best=s.racing&&this.ideal?'<p class="ideal">구간 최고 기록의 합계 <b>'+timeStr(this.ideal)+'</b></p>':''
+    return '<table class="lapChart"><thead><tr><th>구간</th><th>기록</th><th>'+sectorLabel(name)+(comparison?' 대비':'')+'</th></tr></thead>'+
+      '<tbody>'+rows.map(v=>form(placeName(sections[v.i].name),v.elapsed,v.peak,v.delta,v.gain)).join('')+'</tbody>'+
+      '<tfoot>'+form('합계',total,peak,delta)+'</tfoot></table>'+
+      (any?'<p class="recordNote">개인 최고 기록을 경신한 구간은 금색으로 표시합니다.</p>':'')+best
   }
 }

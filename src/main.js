@@ -27,7 +27,7 @@ const loader=document.getElementById('load')
 const saveKey='strada-passo-sera-1'
 function settings(){
   const p={
-    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:false,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
   }
@@ -52,8 +52,8 @@ function fatal(e){
   console.error(e)
   loader.hidden=false;loader.className='error'
   document.getElementById('loadMessage').textContent=/webgl|context/i.test(e?.message)?
-    'WebGL 2 is unavailable. Enable graphics acceleration in your browser and refresh this page.':
-    'The game could not load. '+(e?.message||'Please check the game files and refresh.')
+    'WebGL 2를 사용할 수 없습니다. 브라우저에서 그래픽 가속을 켠 다음 새로고침해 주세요.':
+    '게임을 불러오지 못했습니다. 게임 파일을 확인한 뒤 새로고침해 주세요.'
 }
 export class Strada {
   constructor(){
@@ -67,7 +67,7 @@ export class Strada {
     this.audio=new AudioDirector(this.prefs)
     this.audio.onTrack=id=>{
       this.save()
-      if(!this.menu.page)this.hud.toast('Now playing   /   '+tracks[id],3)
+      if(!this.menu.page)this.hud.toast('재생 중   /   '+tracks[id],3)
     }
     this.input=new Input(this)
     this.menu=new Menu(this)
@@ -85,8 +85,8 @@ export class Strada {
   }
   async prepare(){
     const report=loaderProgress(loader,document.getElementById('loadMessage'),!!window.__stradaFiles)
-    report(0,'Opening the route')
-    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
+    report(0,'도로를 여는 중')
+    const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'풍경을 불러오는 중':'도로를 준비하는 중'))
     await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])
     this.hud.chart.attach(game)
     this.workTimer=new WorkTimer(game.r.getContext())
@@ -97,13 +97,13 @@ export class Strada {
     this.applyPrefs()
     this.state.reset()
     this.journey.begin(this.state)
-    report(.55,'Preparing the light')
+    report(.55,'조명을 준비하는 중')
     await Promise.all([sample,warmDevice(game,(v,stage)=>report(.55+.4*v,stage),this.prefs.camera===4)])
-    report(.97,'Ready at Lago di Sera')
+    report(.97,'라고 디 세라에서 출발할 준비가 됐습니다')
     game.draw(this.state,0,null,true)
     this.samples=1;this.dirty=false
     this.hud.update(this.state,performance.now(),0)
-    report(1,'Ready at Lago di Sera')
+    report(1,'라고 디 세라에서 출발할 준비가 됐습니다')
     this.hud.root.hidden=staging&&!params.has('hud')
     if(staging)loader.hidden=true
     else{
@@ -137,7 +137,7 @@ export class Strada {
       this.audio.sleep(true)
       if(!this.menu.page)this.menu.show('pause')
       loader.hidden=false;loader.className='error'
-      document.getElementById('loadMessage').textContent='Graphics paused. Waiting for the browser to restore WebGL.'
+      document.getElementById('loadMessage').textContent='그래픽 처리가 멈췄습니다. 브라우저에서 WebGL이 복구되기를 기다리고 있습니다.'
     })
     canvas.addEventListener('webglcontextrestored',()=>{
       game.force=true
@@ -257,7 +257,7 @@ export class Strada {
     try{
       if(document.fullscreenElement)await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
-    }catch{this.hud.toast('Fullscreen is unavailable in this browser')}
+    }catch{this.hud.toast('이 브라우저에서는 전체 화면을 사용할 수 없습니다')}
     this.invalidate()
   }
   async photo(){
@@ -269,7 +269,7 @@ export class Strada {
     const name=sections[Math.min(5,s.sector)].name
     const pixels=matchMedia('(pointer:coarse)').matches?2073600:3686400
     this.saving=true
-    if(button){button.disabled=true;button.textContent='Exposing…'}
+    if(button){button.disabled=true;button.textContent='사진을 처리하는 중…'}
     try{
       g.resize(pixels)
       g.draw(s,s.time,{...orbit},true)
@@ -288,7 +288,7 @@ export class Strada {
       setTimeout(()=>URL.revokeObjectURL(a.href),3000)
     }catch(error){
       console.warn('Photo unavailable',error)
-      this.hud.toast('Could not save this photo')
+      this.hud.toast('사진을 저장하지 못했습니다')
     }finally{
       if(button){button.disabled=false;button.innerHTML=label}
       this.saving=false
@@ -316,8 +316,8 @@ export class Strada {
     if(name==='recover')s.recover()
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
-      if(s.competing)this.hud.toast('Cruise is off during races')
-      else if(s.racing)this.hud.toast('Cruise is off during time trials')
+      if(s.competing)this.hud.toast('레이스 중에는 정속 주행을 사용할 수 없습니다')
+      else if(s.racing)this.hud.toast('타임 트라이얼 중에는 정속 주행을 사용할 수 없습니다')
       else s.toggleCruise()
     }
     if(name==='camera'){
@@ -344,7 +344,7 @@ export class Strada {
       this.input.feedback.impact(data)
       g.crashes.impact(data)
       g.cockpit.impact?.(data)
-      if(data.penalty>0)hud.toast('Impact   +'+data.penalty+' s',1.45)
+      if(data.penalty>0)hud.toast('충돌   +'+data.penalty+' s',1.45)
     }
     if(type==='recover'){
       this.input.feedback.stop()
@@ -353,9 +353,9 @@ export class Strada {
       g.leaves.reset()
       g.cockpit.repair?.()
       g.force=true
-      hud.toast(data?.penalty?'Car repaired   +'+data.penalty+' s':'Car repaired',1.55)
+      hud.toast(data?.penalty?'차량 수리 완료   +'+data.penalty+' s':'차량 수리 완료',1.55)
     }
-    if(type==='shiftLimit')hud.toast('Too fast for that gear',1.18)
+    if(type==='shiftLimit')hud.toast('이 속도에서는 해당 기어로 바꿀 수 없습니다',1.18)
     if(type==='pilot')this.audio.cue(data?'confirm':'back')
     if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival),3)
     if(type==='finish'){

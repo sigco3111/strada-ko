@@ -6,6 +6,7 @@ import {timeToRepair} from './incident.js'
 import {clamp,sections,stageAt,STAGE,LENGTH,finishName,timeStr} from './route.js'
 import {outlinedSpeed,dial,startAngle,sweep} from './instruments.js'
 import {compass} from './navigation.js'
+import {placeName,drivingAssist,trialTarget,tyreNote} from './ko.js'
 export {dial}
 const $=id=>document.getElementById(id)
 const text=(el,v)=>{if(el.textContent!==v)el.textContent=v}
@@ -38,7 +39,7 @@ export class HUD{
     const hud=this.root=$('hud')
     hud.innerHTML=`
       <div class="objective">
-        <aside id="standing" hidden><span>Position</span><div><strong id="rank">6</strong><small id="field">/ 6</small></div></aside>
+        <aside id="standing" hidden><span>순위</span><div><strong id="rank">6</strong><small id="field">/ 6</small></div></aside>
         <div class="routeUnit">
           <div class="objectiveTitle"><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
@@ -48,26 +49,26 @@ export class HUD{
       </div>
       <div class="corner">
         <aside id="timer" hidden>
-          <span id="discipline">Time trial</span><strong id="chrono">00:00.000</strong>
+          <span id="discipline">타임 트라이얼</span><strong id="chrono">00:00.000</strong>
           <small id="rival"></small><small id="penalty"></small>
         </aside>
         <div class="quick">
-          <button class="tapCamera" data-hold="back" aria-label="Hold for rear view">`+icon('rear',18)+`</button>
-          <button class="tapCamera" data-do="camera" aria-label="Change camera">`+icon('view',18)+`</button>
-          <button data-do="sound" id="sound" aria-label="Toggle audio" title="Toggle audio · M"></button>
+          <button class="tapCamera" data-hold="back" aria-label="누르고 있으면 뒤 보기">`+icon('rear',18)+`</button>
+          <button class="tapCamera" data-do="camera" aria-label="시점 전환">`+icon('view',18)+`</button>
+          <button data-do="sound" id="sound" aria-label="소리 켜기·끄기" title="소리 켜기·끄기 · M"></button>
           <i></i>
-          <button data-do="pause" aria-label="Pause" title="Pause · Escape">`+icon('pause',18)+`</button>
+          <button data-do="pause" aria-label="일시 정지" title="일시 정지 · Esc">`+icon('pause',18)+`</button>
         </div>
         <div id="fps" hidden></div>
       </div>
-      <div class="navigator"><canvas id="map" width="448" height="448" aria-label="Route ahead"></canvas></div>
+      <div class="navigator"><canvas id="map" width="448" height="448" aria-label="전방 도로 지도"></canvas></div>
       <div class="instruments">
         `+dial()+`
         <span id="gear">1</span>
         <span id="speed">0</span>
         <svg id="speedFace" viewBox="-78 -36 156 72" fill="none" stroke="currentColor" stroke-width="5.66" stroke-linecap="butt" stroke-linejoin="round" aria-hidden="true"></svg>
         <span id="units">km/h</span>
-        <div class="assists"><span id="abs">ABS</span><span id="driveMode">Tour</span><span id="tcs">TCS</span></div>
+        <div class="assists"><span id="abs">ABS</span><span id="driveMode">투어</span><span id="tcs">TCS</span></div>
       </div>
       <strong id="duoCount" hidden aria-live="polite"></strong>
       <button class="signal" id="signal" aria-live="polite" data-do="recover" hidden disabled></button>
@@ -117,11 +118,11 @@ export class HUD{
     const racing=s.competing&&s.race
     if(this.current!==section||this.mode!==s.mode){
       this.current=section;this.mode=s.mode
-      text($('place'),sections[section].name)
-      text($('next'),sections[section+1]?.name||finishName)
+      text($('place'),placeName(sections[section].name))
+      text($('next'),placeName(sections[section+1]?.name||finishName))
       $('timer').hidden=!(s.racing||racing)
       $('standing').hidden=!racing
-      text($('discipline'),racing?'Road race':'Time trial')
+      text($('discipline'),racing?'로드 레이스':'타임 트라이얼')
       this.root.classList.toggle('inEvent',!!(racing||s.racing))
       this.nextMap=0
     }
@@ -145,14 +146,14 @@ export class HUD{
       text($('rank'),String(racing.place))
       text($('field'),'/ '+racing.total)
       $('rival').classList.toggle('ahead',first)
-      text($('rival'),s.started&&gap!=null?(first?'Lead  ':'Next  ')+lengthLabel(gap,this.imperial):'')
+      text($('rival'),s.started&&gap!=null?(first?'뒤 차량과 거리  ':'앞 차량과 거리  ')+lengthLabel(gap,this.imperial):'')
       text($('penalty'),'')
     }else if(s.racing){
       text($('chrono'),timeStr(s.timing))
       const target=s.rival,delta=target?.delta??0
       const lead=delta<-.0049
       $('rival').classList.toggle('ahead',lead)
-      text($('rival'),target?target.label+'   '+(s.started?(lead?'−':'+')+Math.abs(delta).toFixed(2):timeStr(target.target)):'')
+      text($('rival'),target?trialTarget(target.label)+'   '+(s.started?(lead?'−':'+')+Math.abs(delta).toFixed(2):timeStr(target.target)):'')
       text($('penalty'),s.penalty?'+'+s.penalty+' s':'')
     }
     if(this.redline!==s.maxRPM){
@@ -176,18 +177,18 @@ export class HUD{
       text($('gear'),s.gear<0?'R':manual?'M'+s.gear:String(s.gear))
       $('gear').classList.toggle('sequential',manual)
       $('gear').classList.toggle('shiftReady',manual&&s.rpm>s.maxRPM*.92)
-      text($('driveMode'),s.autopilot?'Cruise':s.assist)
+      text($('driveMode'),s.autopilot?'정속':drivingAssist(s.assist))
       $('tcs').classList.toggle('active',s.tcs>.14)
       $('abs').classList.toggle('active',s.abs>.14)
     }
     const fade=Math.max(s.ride?.frontFade??0,s.ride?.rearFade??0)
     this.hot=fade>(this.hot?.054:.124)
-    const tyre=tyreMessage(s)
+    const tyre=tyreMessage(s,tyreNote)
     const mechanical=!!(tyre||s.engineDamage>.27||s.tyreDamage?.some(w=>w>.38))
     const touch=this.isTouch.matches
     const repair=!!(s.wrecked||tyre||mechanical&&!this.hot)
-    const note=s.wrecked?'Recovering in '+Math.max(1,Math.ceil(timeToRepair(s)))+' s':
-      tyre||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
+    const note=s.wrecked?'차량 복구까지 '+Math.max(1,Math.ceil(timeToRepair(s)))+'초':
+      tyre||(this.hot?'브레이크 과열':mechanical?(s.engineDamage>.27?'엔진 손상':'바퀴 손상'):'')
     let mask=s.ride?.burstMask||0
     if(note)for(let i=0;i<4;i++)if(s.tyreDamage?.[i]>.38||s.ride?.wheels[i]?.pressure<.81)mask|=1<<i
     const burst=s.ride?.burstMask||0
@@ -200,7 +201,7 @@ export class HUD{
       if(!note){el.textContent='';el.removeAttribute('aria-label');return}
       // Only fixed HUD copy and locally computed numerical values are drawn.
       const mark=mask?axleDiagram(mask,burst):icon(this.hot&&!repair?'brake':'car',22)
-      const hint=touch?'Tap to repair':'Press R to repair'
+      const hint=touch?'눌러서 수리':'R 키로 수리'
       el.setAttribute('aria-label',note+(repair?'. '+hint:''))
       el.classList.toggle('severe',!!burst||s.wrecked)
       el.innerHTML=mark+'<span><b>'+note+'</b>'+(repair?'<small>'+hint+'</small>':'')+'</span>'

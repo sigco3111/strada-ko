@@ -1,16 +1,14 @@
 import {groups,preferenceRows,touchLabels,adjustVolume,lockReason} from './settings.js'
-import {qualityNames} from './fidelity.js'
-import {difficultyNames} from './race.js'
 import {raceTable,raceResult} from './classification.js'
 import {icon,brand} from './icons.js'
 import {apertures,focusLabels,cabinFocus} from './lens.js'
-import {interiorFirst,limitView,photoCount,photoLabels,photoView} from './photo-views.js'
+import {interiorFirst,limitView,photoCount,photoView} from './photo-views.js'
 import {OrbitGesture} from './orbit.js'
 import {lookouts} from './lookouts.js'
 import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName} from './route.js'
 import {lineup,colours} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
-import {weatherNames} from './climate.js'
+import {placeName,qualityLabels,difficultyLabels,weatherLabels,photoViewLabels,apertureLabels,photoFocusLabels,cabinFocusLabels,engineLabels,paintLabels,exteriorLabels} from './ko.js'
 import {tracks} from './audio.js'
 const $=id=>document.getElementById(id)
 const row=(id,label,pic,right='')=>'<button class="row" data-action="'+id+'">'+(pic?.startsWith('#')?'<span class="ordinal">'+pic.slice(1)+'</span>':pic?icon(pic):'')+'<span>'+label+'</span>'+(right?'<span class="end">'+right+'</span>':'')+'</button>'
@@ -19,11 +17,11 @@ const hints=(...list)=>'<div class="hints">'+list.map(([id,label,key])=>'<button
 const stats=list=>'<div class="dataRows">'+list.map(([label,val])=>'<div><span>'+label+'</span><b>'+val+'</b></div>').join('')+'</div>'
 const labels={
   ...touchLabels,
-  layout:['Full','Minimal'],difficulty:difficultyNames,
-  quality:qualityNames,frameLimit:['60 FPS','30 FPS','Display'],
-  sky:['Journey','Afternoon','Sunset'],weather:weatherNames,
-  camera:['Chase','Wide','Hood','Bumper','Cockpit'],
-  track:tracks,assist:['Tour','Sport'],gearbox:['Automatic','Paddles'],rival:['Auto','Pace car','Off']
+  layout:['전체','간결하게'],difficulty:difficultyLabels,
+  quality:qualityLabels,frameLimit:['60 FPS','30 FPS','화면 주사율'],
+  sky:['경로에 따라 변화','오후','일몰'],weather:weatherLabels,
+  camera:['후방 추적','넓은 후방','보닛','범퍼','운전석'],
+  track:tracks,assist:['투어','스포츠'],gearbox:['자동','패들 변속'],rival:['자동','기준 차량','끔']
 }
 function drawRoute(s,imperial,bookmark){
   const c=$('routeMap').getContext('2d')
@@ -181,154 +179,154 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing
-    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={lobby:'비공개 주행',duoFinish:'푼타 스텔라',exitPair:'주행을 끝낼까요?',pause:'일시 정지',race:'로드 레이스',standings:'순위표',endRace:'레이스 나가기',settings:'설정',garage:'차고',workshop:'외장 꾸미기',controls:'조작법',route:'주행 경로',lookouts:'명소에서 출발',viewpoint:'출발 지점 이동',trial:'타임 트라이얼',finish:'도착',splits:'구간 기록',restart:'처음부터 다시',endTrial:'타임 트라이얼 나가기',travel:'출발 지점 이동',bookmark:'이어서 주행'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
-    const bookmark=mark?row('bookmark','Saved drive','pin',km(mark/1000)):''
-    const times=s.sectorTimes.length?row('splits','Sector times','flag'):''
-    const normalHints=hints(['resume','Drive','W'],['select','Select','Enter'],['back','Back','Esc'])
-    const backHint=hints(['select','Select','Enter'],['back','Back','Esc'])
+    const bookmark=mark?row('bookmark','저장된 주행','pin',km(mark/1000)):''
+    const times=s.sectorTimes.length?row('splits','구간 기록','flag'):''
+    const normalHints=hints(['resume','출발','W'],['select','선택','Enter'],['back','뒤로','Esc'])
+    const backHint=hints(['select','선택','Enter'],['back','뒤로','Esc'])
     let body='',footer=normalHints
     if(this.page==='pause'){
-      const challenge=s.competing?row('standings','Standings','chequers',s.race.place+' / '+s.race.total)+row('endRace','Leave race','road'):
-        (s.racing?'':row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
-      body='<nav>'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Change car','car'))+
-        (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
-        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('restart','Restart','restart')+'</nav>'
+      const challenge=s.competing?row('standings','순위표','chequers',s.race.place+' / '+s.race.total)+row('endRace','레이스 나가기','road'):
+        (s.racing?'':row('race','로드 레이스','chequers'))+row('trial',s.racing?'타임 트라이얼 나가기':'타임 트라이얼','timer')
+      body='<nav>'+row('resume','주행 재개','resume')+(event&&s.started?'':row('garage','차량 변경','car'))+
+        (!event&&this.app.duo.online?row('lobby','비공개 주행','duo'):'')+bookmark+row('route','경로 지도','pin')+challenge+times+
+        row('photo','사진 모드','photo')+row('settings','설정','tune')+row('controls','조작법','controls')+row('restart','처음부터 다시','restart')+'</nav>'
       if(s.pair){
         const t=s.pair.peer
-        body='<nav>'+row('resume','Resume','resume')+
-          (t.active?row('duo-regroup','Regroup','duo'): '')+
-          row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+
-          row('exitPair','End private drive','close')+'</nav>'
+        body='<nav>'+row('resume','주행 재개','resume')+
+          (t.active?row('duo-regroup','동료 곁으로 이동','duo'): '')+
+          row('photo','사진 모드','photo')+row('settings','설정','tune')+row('controls','조작법','controls')+
+          row('exitPair','비공개 주행 종료','close')+'</nav>'
       }
-      footer=hints(['select','Select','Enter'],['resume','Resume','Esc'])
+      footer=hints(['select','선택','Enter'],['resume','주행 재개','Esc'])
       if(matchMedia('(pointer:coarse)').matches){
-        const shortcuts=[['repairDrive','Repair','R']]
-        if(!event)shortcuts.unshift(['pilotDrive',s.autopilot?'Stop cruise':'Cruise','V'])
+        const shortcuts=[['repairDrive','수리','R']]
+        if(!event)shortcuts.unshift(['pilotDrive',s.autopilot?'정속 주행 해제':'정속 주행','V'])
         footer=hints(...shortcuts)
       }
     }
     if(this.page==='lobby'){
       body=this.app.duo.markup(adjust)
-      footer=this.app.duo.waiting?(!this.app.duo.busy?'':hints(['back','Cancel','Esc'])):hints(['back','Back','Esc'])
+      footer=this.app.duo.waiting?(!this.app.duo.busy?'':hints(['back','취소','Esc'])):hints(['back','뒤로','Esc'])
     }
     if(this.page==='duoFinish'||this.page==='exitPair'){
       const done=this.page==='duoFinish'
-      body='<div class="stack"><p class="driveNote">'+(done?'You reached the lighthouse. Stay connected while the other car finishes, or end the drive for both cars.':'Both drivers will return to solo mode.')+'</p>'+
-        (done?'':row('resume','Keep driving','resume'))+row('duo-leave','End for both','close')+'</div>'
+      body='<div class="stack"><p class="driveNote">'+(done?'등대에 도착했습니다. 동료가 도착할 때까지 기다리거나 두 사람의 주행을 모두 종료할 수 있습니다.':'두 사람 모두 혼자 주행으로 돌아갑니다.')+'</p>'+
+        (done?'':row('resume','계속 주행','resume'))+row('duo-leave','두 사람 모두 종료','close')+'</div>'
       footer=done?'':backHint
     }
     if(this.page==='controls'){
-      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
-      body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
+      const keys=[['가속',['W','↑']],['제동 / 후진',['S','↓']],['조향',['A','D','←','→']],['핸드브레이크',['Space']],['기어 내리기 / 올리기',['Z','X']],['차량 복구 및 수리',['R']],['시점',['C']],['왼쪽 / 오른쪽 보기',['Q','E']],['뒤 보기',['B']],['정속 주행',['V']],['사진 모드',['P']],['계기 표시 전환',['H']],['소리 전환 / 다음 곡',['M','N']],['전체 화면',['F']],['일시 정지',['Esc']]]
+      body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">게임패드 · 왼쪽 스틱으로 조향하고 트리거로 가속과 제동을 합니다. 오른쪽 스틱으로 둘러보고 아래로 당기면 뒤를 봅니다. 패들 변속에서는 LB/RB로 기어를 바꿉니다. A는 핸드브레이크, Y는 시점 변경, X는 차량 복구, Menu는 일시 정지입니다. 사진 모드에서는 C로 외부 시점 3종과 실내 시점 4종을 바꿉니다. F/G 또는 LB/RB로 조리개와 초점을 조절합니다.</div></div>'
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
         body='<div class="stack touchGuide">'+
-          [['steer','Steer',sliding?'Slide the wheel left or right. Release to centre it.':'Hold either direction. Slide between the two buttons to turn.'],
-          ['brake','Pedals','Press the tall pedal for power or the wide one to brake. Hold the brake at a stop to reverse. Slide down to ease off.'],
-          ['rear','Cameras','Tap the viewfinder to switch views. Hold the mirror to look behind you.'],
-          ['tune','Customise','Open Settings and select Touch to move the pedals or change steering and control size.'],
-          ['restart','Repair','Tap a damage warning to repair your car. You can also choose Repair from Pause.']].map(([pic,title,desc])=>
+          [['steer','조향',sliding?'핸들을 좌우로 밀어 방향을 조절하세요. 손을 떼면 중앙으로 돌아옵니다.':'양쪽 버튼 중 하나를 누르세요. 손을 뗄 필요 없이 반대쪽 버튼으로 밀어 방향을 바꿀 수 있습니다.'],
+          ['brake','페달','긴 페달은 가속, 넓은 페달은 제동입니다. 정차 상태에서 브레이크를 누르고 있으면 후진합니다. 손가락을 아래로 내려 페달 입력을 줄일 수 있습니다.'],
+          ['rear','시점','뷰파인더 버튼으로 시점을 바꿉니다. 거울 버튼을 누르고 있으면 뒤를 봅니다.'],
+          ['tune','꾸미기','설정의 터치 탭에서 페달 위치, 조향 방식, 버튼 크기를 바꿀 수 있습니다.'],
+          ['restart','수리','손상 경고를 누르면 차량을 수리합니다. 일시 정지 메뉴에서도 수리할 수 있습니다.']].map(([pic,title,desc])=>
             '<div>'+icon(pic)+'<div><b>'+title+'</b><p>'+desc+'</p></div></div>').join('')+'</div>'
       }
-      footer=hints(['back','Back','Esc'])
+      footer=hints(['back','뒤로','Esc'])
     }
     if(this.page==='settings'){
       body=preferenceRows(this.app,labels,this.group)
-      footer=hints(['nextTab','Category','Q / E'],['decrease','Less','←'],['increase','More','→'],['back','Back','Esc'])
+      footer=hints(['nextTab','탭 전환','Q / E'],['decrease','이전 값','←'],['increase','다음 값','→'],['back','뒤로','Esc'])
     }
     if(this.page==='garage'){
       const paint=p.paints[s.carId]
-      body='<div class="stack"><div class="kicker">Verona &nbsp; / &nbsp; '+car.year+'</div><div class="subhead">'+car.name+'</div><div class="detail">'+car.type+'</div>'+
-       stats([['Power',car.power+' hp'],['Curb weight',car.weight.toLocaleString('en-US')+' kg'],['Top speed',Math.round(car.speed*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')]])+
-       '<div class="kicker">'+colours[paint][0]+'</div><div class="swatches">'+colours.map(([label,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
+      body='<div class="stack"><div class="kicker">Verona &nbsp; / &nbsp; '+car.year+'</div><div class="subhead">'+car.name+'</div><div class="detail">'+engineLabels[s.carId]+'</div>'+
+       stats([['출력',car.power+' hp'],['공차 중량',car.weight.toLocaleString('ko-KR')+' kg'],['최고 속도',Math.round(car.speed*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')]])+
+       '<div class="kicker">'+paintLabels[paint]+'</div><div class="swatches">'+colours.map(([,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+paintLabels[i]+'" title="'+paintLabels[i]+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
        lineup.map((v,i)=>row('car-'+i,v.name,'#0'+(i+1),s.carId===i?icon('check'):'')).join('')+
-       row('workshop','Customise','tune',icon('arrow',15))+'</div>'
-      footer=hints(['decrease','Paint','←'],['increase','Paint','→'],['front','Rotate','C'],['back','Done','Esc'])
+       row('workshop','꾸미기','tune',icon('arrow',15))+'</div>'
+      footer=hints(['decrease','도장 색상','←'],['increase','도장 색상','→'],['front','회전','C'],['back','완료','Esc'])
     }
     if(this.page==='workshop'){
       const paint=p.paints[s.carId]
       const order=p.designs[s.carId]
-      body='<div class="stack"><div class="kicker">Verona &nbsp; / &nbsp; '+car.name+'</div><div class="subhead">'+colours[paint][0]+(order[0]===2?' &nbsp; Nº '+raceNumbers[s.carId]:'')+'</div>'+
-        '<div class="swatches">'+colours.map(([label,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
-        adjust('repaint','Colour',colours[paint][0])+
-        designOptions.map((choices,i)=>adjust('order-'+i,['Livery','Finish','Wheels'][i],choices[order[i]])).join('')+
-        row('factory','Restore original','restart')+'</div>'
-      footer=hints(['decrease','Prev','←'],['increase','Next','→'],['front','Rotate','C'],['back','Done','Esc'])
+      body='<div class="stack"><div class="kicker">Verona &nbsp; / &nbsp; '+car.name+'</div><div class="subhead">'+paintLabels[paint]+(order[0]===2?' &nbsp; Nº '+raceNumbers[s.carId]:'')+'</div>'+
+        '<div class="swatches">'+colours.map(([,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+paintLabels[i]+'" title="'+paintLabels[i]+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
+        adjust('repaint','색상',paintLabels[paint])+
+        exteriorLabels.map((choices,i)=>adjust('order-'+i,['차체 무늬','도장 마감','휠'][i],choices[order[i]])).join('')+
+        row('factory','기본 외장으로 복원','restart')+'</div>'
+      footer=hints(['decrease','이전','←'],['increase','다음','→'],['front','회전','C'],['back','완료','Esc'])
     }
     if(this.page==='route'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><canvas id="routeMap" width="932" height="224"></canvas>'+bookmark+
-       (event?'':row('lookouts','Scenic starts','view',icon('arrow',15)))+
-       sections.map((v,i)=>row('sector-'+i,v.name,'#0'+(i+1),km(i*4))).join('')+
-       '<p class="detail">'+(event?'Finish or leave the event to start from a different section.':'Choose a section to start a new drive there.')+'</p></div>'
+      body='<div class="stack"><div class="kicker">파소 세라 &nbsp; / &nbsp; '+km(24)+'</div><canvas id="routeMap" width="932" height="224" aria-label="24 km 경로의 고도와 현재 위치"></canvas>'+bookmark+
+       (event?'':row('lookouts','명소에서 출발','view',icon('arrow',15)))+
+       sections.map((v,i)=>row('sector-'+i,placeName(v.name),'#0'+(i+1),km(i*4))).join('')+
+       '<p class="detail">'+(event?'다른 구간에서 출발하려면 진행 중인 경기를 끝내거나 나가세요.':'원하는 구간을 선택해 그곳에서 주행을 시작하세요.')+'</p></div>'
       footer=backHint
     }
     if(this.page==='lookouts'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div>'+
+      body='<div class="stack"><div class="kicker">파소 세라 &nbsp; / &nbsp; '+km(24)+'</div>'+
         lookouts.map(({d,name},i)=>row('site-'+i,name,'#'+String(i+1).padStart(2,'0'),km(d/1000))).join('')+'</div>'
       footer=backHint
     }
     if(this.page==='viewpoint'){
       const site=lookouts[this.site]
-      body='<div class="stack"><div class="kicker">'+site.section+' &nbsp; / &nbsp; '+km(site.d/1000)+'</div><div class="subhead">'+site.name+'</div>'+
-        '<div class="detail">'+site.description+'</div><br>'+row('siteNow','Start drive','resume')+row('back','Back','left')+'</div>'
+      body='<div class="stack"><div class="kicker">'+placeName(site.section)+' &nbsp; / &nbsp; '+km(site.d/1000)+'</div><div class="subhead">'+site.name+'</div>'+
+        '<div class="detail">'+site.description+'</div><br>'+row('siteNow','주행 시작','resume')+row('back','뒤로','left')+'</div>'
       footer=backHint
     }
     if(this.page==='race'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">Six cars to '+finishName+'</div>'+
-        '<div class="detail">Start on throttle. The first car across the line wins. Watch for wet braking zones and slower cars in the tunnels.</div>'+
-        raceTable(s,p)+row('raceNow','Start race','chequers')+adjust('set-difficulty','Difficulty',difficultyNames[p.difficulty])+row('back','Back','left')+'</div>'
+      body='<div class="stack"><div class="kicker">파소 세라 &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">'+placeName(finishName)+'까지 6대가 경주</div>'+
+        '<div class="detail">가속하면 경주가 시작됩니다. 결승선을 먼저 넘은 차량이 우승합니다. 젖은 노면에서 제동할 때와 터널 속 느린 차량을 지날 때 주의하세요.</div>'+
+        raceTable(s,p)+row('raceNow','레이스 시작','chequers')+adjust('set-difficulty','난이도',difficultyLabels[p.difficulty])+row('back','뒤로','left')+'</div>'
       footer=backHint
     }
     if(this.page==='standings'){
-      body='<div class="stack"><div class="kicker">'+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
-        raceTable(s,p)+row('back','Back','left')+'</div>'
+      body='<div class="stack"><div class="kicker">'+difficultyLabels[s.race.difficulty]+' &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
+        raceTable(s,p)+row('back','뒤로','left')+'</div>'
       footer=backHint
     }
     if(['restart','trial','endTrial','endRace','travel','bookmark'].includes(this.page)){
       const message={
-        restart:['Back to the start','This will restart the entire route.','Restart','restartNow'],
-        trial:['One road. Six sectors.','Drive all '+km(24)+' to '+finishName+' against the clock. Traffic and cruise are off. Impacts and recoveries add time. The clock starts on throttle.','Start time trial','trialNow'],
-        endRace:['Switch to free drive','End this race and continue from here in a repaired car.','Leave race','endRaceNow'],
-        endTrial:['Switch to free drive','End this attempt and continue driving from here.','Leave time trial','endTrialNow'],
-        bookmark:[sections[Math.floor(mark/STAGE)].name,'Pick up at '+km(mark/1000)+' in the '+car.name+'. You’ll start parked with a repaired car.','Continue drive','bookmarkNow'],
-        travel:[sections[this.choice||0].name,'Start a new drive here with your current car and paint.','Start drive','travelNow']
+        restart:['출발점으로 돌아가기','도로의 출발점부터 새로 주행합니다.','처음부터 다시','restartNow'],
+        trial:['하나의 도로, 여섯 구간',placeName(finishName)+'까지 '+km(24)+'를 달려 기록에 도전합니다. 일반 차량과 정속 주행은 끕니다. 충돌하거나 차량을 복구하면 시간이 더해집니다. 가속하는 순간부터 시간을 잽니다.','타임 트라이얼 시작','trialNow'],
+        endRace:['자유 주행으로 전환','레이스를 끝내고 수리된 차량으로 이곳에서 주행을 계속합니다.','레이스 나가기','endRaceNow'],
+        endTrial:['자유 주행으로 전환','기록 도전을 끝내고 이곳에서 주행을 계속합니다.','타임 트라이얼 나가기','endTrialNow'],
+        bookmark:[placeName(sections[Math.floor(mark/STAGE)].name),km(mark/1000)+' 지점에서 '+car.name+' 차량으로 이어 달립니다. 수리 및 정차된 상태에서 출발합니다.','이어서 주행','bookmarkNow'],
+        travel:[placeName(sections[this.choice||0].name),'현재 차량과 도장 색상으로 이곳에서 새로 출발합니다.','주행 시작','travelNow']
       }[this.page]
       const line=this.app.trial.target(p.rival)
-      const rival=line===this.app.trial.best&&line?'Best ghost':line?(p.rival===0?'Auto':'Pace car'):'Off'
+      const rival=line===this.app.trial.best&&line?'최고 기록 고스트':line?(p.rival===0?'자동':'기준 차량'):'끔'
       body='<div class="stack"><div class="subhead">'+message[0]+'</div><div class="detail">'+message[1]+'</div>'+
-        (this.page==='trial'?stats([['Personal best',p.best?timeStr(p.best):'—']]):'<br>')+
-        row(message[3],message[2],'resume')+(this.page==='trial'?adjust('set-rival','Rival',rival+(line?' · '+timeStr(line.duration):'')):'')+row('back','Back','left')+'</div>'
+        (this.page==='trial'?stats([['개인 최고 기록',p.best?timeStr(p.best):'—']]):'<br>')+
+        row(message[3],message[2],'resume')+(this.page==='trial'?adjust('set-rival','비교 차량',rival+(line?' · '+timeStr(line.duration):'')):'')+row('back','뒤로','left')+'</div>'
       footer=backHint
     }
     if(this.page==='splits'){
-      body='<div class="stack"><div class="kicker">'+(s.competing?'Road race':s.racing?'Time trial':'Free drive')+' &nbsp; / &nbsp; '+car.name+'</div>'+
-        this.app.sectors.table(s,this.app.trial,p)+row('back','Back','left')+'</div>'
+      body='<div class="stack"><div class="kicker">'+(s.competing?'로드 레이스':s.racing?'타임 트라이얼':'자유 주행')+' &nbsp; / &nbsp; '+car.name+'</div>'+
+        this.app.sectors.table(s,this.app.trial,p)+row('back','뒤로','left')+'</div>'
       footer=backHint
     }
     if(this.page==='finish'&&s.competing){
-      const h=s.race.place===1?'Winner':s.race.place+' of '+s.race.total
+      const h=s.race.place===1?'우승':s.race.total+'대 중 '+s.race.place+'위'
       labelsMap.finish=h
-      body='<div class="stack"><div class="kicker">'+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+finishName+' &nbsp; / &nbsp; '+km(24)+'</div>'+
+      body='<div class="stack"><div class="kicker">'+difficultyLabels[s.race.difficulty]+' &nbsp; / &nbsp; '+placeName(finishName)+' &nbsp; / &nbsp; '+km(24)+'</div>'+
         '<div class="subhead">'+timeStr(s.timing)+(s.race.place>1?' &nbsp; <small>+'+s.race.leaderGapTime.toFixed(3)+' s</small>':'')+'</div>'+
-        raceTable(s,p)+row('restartNow','Race again','restart')+times+row('freeNow','Free drive','road')+row('photo','Photo mode','photo')+'</div>'
-      footer=hints(['select','Select','Enter'])
+        raceTable(s,p)+row('restartNow','다시 경주','restart')+times+row('freeNow','자유 주행','road')+row('photo','사진 모드','photo')+'</div>'
+      footer=hints(['select','선택','Enter'])
     }else if(this.page==='finish'){
-      body='<div class="stack"><div class="kicker">'+(s.racing?(this.app.record?'New personal best':'Time trial'):'Drive complete')+'</div><div class="subhead">'+finishName+'</div>'+
-        stats([['Distance',km((LENGTH-s.entry)/1000)],['Time',timeStr(s.timing)],['Peak speed',Math.round(s.peak*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')],s.racing?['Penalties','+'+s.penalty+' s']:['Overtakes',String(s.passes)]])+
-        row('restartNow',s.racing?'Retry trial':'Drive again','restart')+times+(s.racing?row('freeNow','Free drive','road'):row('trialNow','Time trial','timer'))+row('photo','Photo mode','photo')+(s.racing?'':row('route','Route map','pin'))+'</div>'
-      footer=hints(['select','Select','Enter'])
+      body='<div class="stack"><div class="kicker">'+(s.racing?(this.app.record?'개인 최고 기록 경신':'타임 트라이얼'):'주행 완료')+'</div><div class="subhead">'+placeName(finishName)+'</div>'+
+        stats([['거리',km((LENGTH-s.entry)/1000)],['시간',timeStr(s.timing)],['최고 속도',Math.round(s.peak*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')],s.racing?['시간 페널티','+'+s.penalty+' s']:['추월 횟수',String(s.passes)]])+
+        row('restartNow',s.racing?'다시 도전':'다시 주행','restart')+times+(s.racing?row('freeNow','자유 주행','road'):row('trialNow','타임 트라이얼','timer'))+row('photo','사진 모드','photo')+(s.racing?'':row('route','경로 지도','pin'))+'</div>'
+      footer=hints(['select','선택','Enter'])
     }
     if(this.page==='photo'){
       const seated=!!this.orbit.seat
-      const title=photoLabels[this.photoIndex]+(seated?' · Drag to look around':' · Drag to orbit')
-      const focus=seated?cabinFocus:focusLabels
-      this.root.innerHTML='<div class="tip">'+title+' &nbsp; · &nbsp; Scroll or pinch to zoom</div>'+
-        '<div class="focusRing"><button data-action="aperture" aria-label="Aperture" title="Aperture (F)">'+icon('iris',18)+apertures[this.orbit.aperture]+'</button>'+
-        (this.orbit.aperture?'<button data-action="focus" aria-label="Focus distance" title="Focus distance (G)">'+icon('view',17)+focus[this.orbit.focus]+'</button>':'')+'</div><div class="hints">'+
-        ['front','set-sky','download','back'].map((a,i)=>'<button data-action="'+a+'">'+icon(['view','sun','save','close'][i])+' '+['Camera','Light','Save photo','Exit'][i]+'</button>').join('')+'</div>'
+      const title=photoViewLabels[this.photoIndex]+(seated?' · 드래그로 둘러보기':' · 드래그로 회전')
+      const focus=seated?cabinFocusLabels:photoFocusLabels
+      this.root.innerHTML='<div class="tip">'+title+' &nbsp; · &nbsp; 휠 또는 두 손가락으로 확대·축소</div>'+
+        '<div class="focusRing"><button data-action="aperture" aria-label="조리개" title="조리개 (F)">'+icon('iris',18)+apertureLabels[this.orbit.aperture]+'</button>'+
+        (this.orbit.aperture?'<button data-action="focus" aria-label="초점 거리" title="초점 거리 (G)">'+icon('view',17)+focus[this.orbit.focus]+'</button>':'')+'</div><div class="hints">'+
+        ['front','set-sky','download','back'].map((a,i)=>'<button data-action="'+a+'">'+icon(['view','sun','save','close'][i])+' '+['시점','조명','사진 저장','나가기'][i]+'</button>').join('')+'</div>'
     }else{
       const meta=car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'</div><div class="breadcrumb">'+meta+'</div>'+footer

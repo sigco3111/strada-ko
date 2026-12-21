@@ -5,19 +5,19 @@ function pedal(gas){
   const paths=gas?
     '<rect x="7" y="3" width="32" height="66" rx="8"/><path d="M16 14v44m7-44v44m7-44v44"/>':
     '<rect x="3" y="6" width="52" height="37" rx="7"/><path d="M13 17h32M13 24.5h32M13 32h32"/>'
-  return '<button class="pedal" aria-label="'+(gas?'Accelerate':'Brake or reverse')+'" data-hold="'+(gas?'throttle':'brake')+'">'+
+  return '<button class="pedal" aria-label="'+(gas?'가속':'제동 또는 후진')+'" data-hold="'+(gas?'throttle':'brake')+'">'+
     '<svg viewBox="0 0 '+(gas?'46 72':'58 49')+'" fill="none" stroke="currentColor" aria-hidden="true">'+paths+'</svg></button>'
 }
 export function touchLayout(){
   return '<div id="touch">'+
     '<div class="touchSteer">'+
-      '<button class="handSlide" data-hold="steer" aria-label="Slide left and right to steer">'+
+      '<button class="handSlide" data-hold="steer" aria-label="좌우로 밀어서 조향">'+
         '<span class="meter"><i></i></span><span class="slideGrip">'+icon('steer',31)+'</span>'+icon('left',20)+icon('arrow',20)+'</button>'+
-      '<button data-hold="left" aria-label="Steer left">'+icon('left',30)+'</button>'+
-      '<button data-hold="right" aria-label="Steer right">'+icon('arrow',30)+'</button>'+
+      '<button data-hold="left" aria-label="왼쪽으로 조향">'+icon('left',30)+'</button>'+
+      '<button data-hold="right" aria-label="오른쪽으로 조향">'+icon('arrow',30)+'</button>'+
     '</div>'+
-    '<div class="touchShift" id="paddles" hidden><button data-do="downshift" aria-label="Shift down">−</button><button data-do="upshift" aria-label="Shift up">+</button></div>'+
-    '<div class="touchDrive"><button data-hold="hand" aria-label="Handbrake">'+icon('brake',24)+'</button>'+pedal(false)+pedal(true)+'</div>'+
+    '<div class="touchShift" id="paddles" hidden><button data-do="downshift" aria-label="기어 내리기">−</button><button data-do="upshift" aria-label="기어 올리기">+</button></div>'+
+    '<div class="touchDrive"><button data-hold="hand" aria-label="핸드브레이크">'+icon('brake',24)+'</button>'+pedal(false)+pedal(true)+'</div>'+
     '</div>'
 }
 export function setTouch(root,p){

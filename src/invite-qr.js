@@ -1,7 +1,7 @@
 // QR encoder by Kazuhiko Arase (MIT). Encode on the device so the
 // invitation is never sent to a QR service. Four clear modules on all sides.
 import qrcode from 'qrcode-generator'
-export function scanCode(link,label='Scan to join the drive'){
+export function scanCode(link,label='스캔하여 주행에 참가'){
   const qr=qrcode(0,'M')
   qr.addData(link,'Byte')
   qr.make()

@@ -125,7 +125,7 @@ export async function warmDevice(g,progress,interior=false){
       }
       for(const o of items)owner.delete(o.material)
       trace?.('queried',job)
-      step(2,'Preparing the light')
+      step(2,'조명을 준비하는 중')
       await tick()
     }
   }
@@ -135,7 +135,7 @@ export async function warmDevice(g,progress,interior=false){
       if(r.getContext().isContextLost())throw Error('WebGL context unavailable')
       r.initTexture(texture)
       trace?.('uploaded',texture.name||texture.id)
-      step(1,'Preparing the light')
+      step(1,'조명을 준비하는 중')
     }
   }
   await Promise.all([...Array.from({length:lanes},compile),upload()])
