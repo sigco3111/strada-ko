@@ -1,155 +1,121 @@
-# STRADA · Passo Sera
+# STRADA · 파소 세라
 
-**[Play Strada in your browser](https://strada-passo-sera.lexn8.chatgpt.site/)** · [Quick start](#development) · [Film notes](FILMS.md) · [MIT license](LICENSE)
+**알프스 호숫가에서 이탈리아 해안 등대까지, 끊기지 않는 24 km의 산길을 달리는 브라우저 드라이빙 게임입니다.**
 
-[![Verona Corsa 6S driving through the forest in Strada](media/Strada.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
+[원작 저장소](https://github.com/Leonxlnx/Strada) · [원작 온라인판](https://strada-passo-sera.lexn8.chatgpt.site/) · [영문 README](README.en.md) · [MIT 라이선스](LICENSE)
 
-One continuous mountain road, 24 km (14.9 mi) from Lago di Sera to the lighthouse at Punta Stella. You can explore at your own pace, run a timed point-to-point drive with a ghost, or race five other cars. The solo game runs locally in the browser. The AI drivers use the same driving simulation. The online edition also has an invitation-only [private drive](#private-drive) for two people.
+![가로 모드에서 실행한 한국어판 스트라다. 화면 왼쪽에 경로, 오른쪽에 계기판과 페달이 보인다.](docs/screenshots/drive.webp)
 
-## First drive
+## 빠르게 시작하기
 
-Open the link above or double-click `play/Strada.html` in the offline edition. A current desktop browser with WebGL 2, graphics acceleration and gzip decompression is recommended. The first launch loads the landscape and compiles shaders. The gallery of nine in-game photographs closes as soon as the first frame is ready.
+가속 키 `W`를 누르면 출발합니다. `Esc`를 누르면 차량 변경, 경로 지도, 사진 모드, 조작법, 설정이 열립니다. 첫 실행에는 지형 데이터를 읽고 WebGL 셰이더를 준비하므로 시간이 걸릴 수 있습니다. 화면이 멈추거나 WebGL 2 오류가 나면 브라우저의 그래픽 가속을 확인하세요. 키 입력이나 터치 뒤에 브라우저가 소리 재생을 시작합니다.
 
-Press **W** to set off. Browser audio starts with an input. Press **Esc** for **Change car**, **Route**, **Photo mode**, **Controls**, **Settings**, **Road race** and **Time trial**. Race and trial rules limit some actions after launch.
-
-| Key | Action |
+| 모드 | 하는 일 |
 | --- | --- |
-| W / ↑ | Accelerate |
-| S / ↓ | Brake and reverse |
-| A D / ← → | Steer |
-| Space | Handbrake |
-| Z / X | Shift down / up with Paddles selected |
-| C | Cycle chase, wide, hood, bumper and driver views |
-| Q / E / B | Look left, right or behind |
-| R | Recover and repair |
-| V | Engage or disengage cruise in free drive |
-| M / N | Toggle sound / change music |
-| H / F | Toggle instruments / fullscreen |
-| P | Open or close Photo mode |
-| Esc | Pause or go back |
+| 자유 주행 | 원하는 속도로 달리고, 경로 지도 또는 명소 메뉴에서 다른 곳으로 이동합니다. |
+| 타임 트라이얼 | 첫 가속부터 기록을 잽니다. 개인 최고 기록 고스트 또는 기준 차량을 참고할 수 있습니다. 충돌·복구에는 시간 페널티가 붙습니다. |
+| 로드 레이스 | 다섯 AI 차량과 함께 출발합니다. 결승선을 가장 먼저 통과한 차량이 우승합니다. 완주 기록과 주행 중 격차는 서로 구분해 표시합니다. |
+| 사진 모드 | 진행을 멈추고 카메라, 조명, 조리개와 초점을 조절합니다. 화면을 PNG로 저장할 수 있습니다. |
 
-A standard gamepad uses the left stick for steering, triggers for braking and acceleration, the right stick for looking around, the bottom face button for the handbrake and the top face button for the camera. The two bumpers shift gears with Paddles enabled. On a touch screen, drag the steering wheel horizontally while pressing the accelerator with the other thumb. You can slide from the accelerator onto the brake without lifting. **Settings → Touch** switches between thumb steering and two buttons, swaps the pedal side and adjusts steering travel, size and visibility. Landscape orientation leaves more room for the road.
+**GitHub Pages용 빌드는 1인용입니다.** 자유 주행, 로드 레이스, 타임 트라이얼과 사진 모드를 플레이할 수 있습니다. 초대 기반 2인 비공개 주행에는 같은 출처에서 동작하는 별도 서버와 데이터베이스가 필요합니다. Pages용 빌드에는 연결할 수 없는 초대 메뉴를 표시하지 않으며, 원작의 서버 코드는 그대로 둡니다.
 
-**Photo mode** freezes the simulation. Use C for the chase, three-quarter, nose, driver, passenger, steering-wheel and centre-console cameras. Drag to reframe. Use the wheel or plus and minus to zoom. F changes aperture and G sets the focus target. Press Enter or choose **Save photo** to export a PNG.
+## 조작법
 
-### Private drive
+| 키 | 동작 |
+| --- | --- |
+| `W` / `↑` | 가속 |
+| `S` / `↓` | 제동, 정차 상태에서 더 누르면 후진 |
+| `A` `D` / `←` `→` | 조향 |
+| `Space` | 핸드브레이크 |
+| `Z` / `X` | 기어 내리기 / 올리기 (패들 변속) |
+| `C` | 카메라 시점 전환 |
+| `Q` / `E` / `B` | 왼쪽 / 오른쪽 / 뒤 보기 |
+| `R` | 차량 복구 및 수리 |
+| `V` | 정속 주행 켜기·끄기 (자유 주행) |
+| `M` / `N` | 소리 켜기·끄기 / 다음 곡 |
+| `H` / `F` | 계기 표시 전환 / 전체 화면 |
+| `P` / `Esc` | 사진 모드 / 일시 정지 또는 뒤로 |
 
-The public site is open for solo driving. A private host pass unlocks one invitation at a time. Anyone with the pass can act as the host, so keep the original file and its QR code private.
+- **게임패드:** 왼쪽 스틱으로 조향하고 트리거로 가속·제동합니다. 오른쪽 스틱으로 둘러보고 아래로 당기면 뒤를 봅니다. A는 핸드브레이크, Y는 시점 전환, X는 복구입니다. 패들 변속에서는 LB/RB로 기어를 바꿉니다.
+- **터치:** 가로 화면에서 한 손가락으로 핸들을 밀고 다른 손가락으로 페달을 누릅니다. `설정 → 터치`에서 방향 버튼 방식, 페달 위치, 이동 범위, 버튼 크기와 대비를 바꿀 수 있습니다.
+- **사진:** `C`로 외부 시점 3종과 실내 시점 4종을 바꿉니다. 드래그로 구도를 바꾸고 휠 또는 `+`/`-`로 확대합니다. `F`로 조리개, `G`로 초점을 바꾸고 `Enter` 또는 `사진 저장`으로 PNG를 저장합니다.
 
-1. The host opens the pass on their own computer or scans its QR code with their phone. Choose a car and a starting region, then select **Create invitation**.
-2. Share only the new invitation link or 12-character code with the other driver. That driver can open the link, scan the new QR code, or choose **Pause → Private drive** and enter the code. Select a car and **Request to join**.
-3. Compare the four digits shown on both devices. The host selects **Start together** when they match. If someone unexpected requests the seat, cancel the invitation and make another.
-4. **Regroup** moves your car behind the other driver. Pausing your car leaves your partner free to drive. **End private drive** closes the session for both drivers.
+## 세 대의 차량과 여섯 구간
 
-The two cars share the weather, lighting and road. Each driver chooses their own camera, controls, graphics and units. AI traffic and crash slow motion are off for this mode. The game uses a direct WebRTC connection when available, with Cloudflare STUN for connection discovery. Connection setup can reveal network addresses to the other driver. There is no voice chat. On networks that block the direct connection, the game switches to a slower same-origin relay.
-
-The invitation lasts 15 minutes. A session expires after two hours from creation or two minutes without a heartbeat from either active seat. Refreshing the same tab can restore that seat while it is valid. When the page is hidden, the tab saves the last car snapshot in session storage. After a reload, the car restarts parked at the latest valid position from the tab or server. **Remember this device** saves the host pass in this browser. **Forget host pass** removes the saved copy from the current browser and tab.
-
-The service stores one room record with hashed credentials, connection times, the four-digit check, encrypted connection offers and each car’s latest snapshot. It keeps no driving history. Leaving removes the record. An expired record is inaccessible and is overwritten by the next room.
-
-### Garage
-
-| Verona | Engine | Character |
+| 차량 | 엔진 | 특징 |
 | --- | --- | --- |
-| Corsa 6S | Twin-turbo flat six | Broad torque and a traditional analogue cluster |
-| Falco R | Naturally aspirated V10 | Fast shifts, high revs and a digital race instrument |
-| Strale 82 | Turbocharged V6 | Light, rear-led handling and mechanical instruments |
+| Verona Corsa 6S | 트윈 터보 수평대향 6기통 | 넓은 토크 범위와 아날로그 계기판 |
+| Verona Falco R | 자연흡기 V10 | 빠른 변속, 높은 회전수, 디지털 경주 계기판 |
+| Verona Strale 82 | 터보 V6 | 가벼운 차체, 뒷바퀴 움직임이 두드러지는 조향과 기계식 계기판 |
 
-Paint, wheels and trim are saved per car. New profiles start in mph. Use **Settings → View → Speed & distance** for km/h. The game stores preferences, previous times and a free-drive bookmark in the current browser profile. The public site and the local file can have different saves.
+도장 색, 무늬, 마감, 휠은 차량별로 저장됩니다. 한국어판은 새 프로필에서 km/h와 km를 기본으로 사용합니다. `설정 → 시점·표시 → 속도·거리 단위`에서 mph와 마일로 바꿀 수 있고, 기존에 저장한 선택은 유지됩니다. 기록과 자유 주행 지점은 현재 브라우저에 저장됩니다. 다른 주소나 기기에서는 별도의 저장 데이터가 사용될 수 있습니다.
 
-### Route
-
-| Distance | Region | Look for |
+| 거리 | 구간 | 볼거리 |
 | --- | --- | --- |
-| 0 km | Lago di Sera | Lake road, long viaducts and the island fortress |
-| 4 km | Bosco Verde | Waterfall, woodland creek and rock shelters |
-| 8 km | San Luca | Harbour, footbridge and villages |
-| 12 km | Val di Rocca | Upper valley, tunnels and the high bridge |
-| 16 km | Passo delle Aquile | Cable cars and the observatory |
-| 20 km | Costa d’Oro | Clifftop villages and the sunset run to Punta Stella |
+| 0 km | 라고 디 세라 | 호숫가 도로, 고가교와 섬 요새 |
+| 4 km | 보스코 베르데 | 폭포, 숲속 개울과 바위 쉼터 |
+| 8 km | 산 루카 | 항구, 보행교와 옛 마을 |
+| 12 km | 발 디 로카 | 깊은 계곡, 터널과 산악 고가교 |
+| 16 km | 파소 델레 아퀼레 | 케이블카, 눈 덮인 고개와 천문대 |
+| 20 km | 코스타 도로 | 절벽 위 마을에서 푼타 스텔라 등대로 이어지는 해안 |
 
-The route menu lets you revisit locations. A clean time trial starts at the beginning. Hits and recovery cost time. In free drive, press **R** or tap the repair warning to recover. Each tyre has its own pressure, tread heat, abrasion and fatigue. A wheel-arch strike can rupture a tyre immediately. A smaller cut can start a leak and eventually tear the sidewall under load. A damaged tyre changes rolling resistance, grip and steering. The warning shows which wheel failed. Body panels, lights, glass and barriers react to contact. Damage is an approximation for real-time play.
+![가로 화면에서 연 한국어 설정 메뉴. 그래픽 품질, 가변 해상도, 최대 프레임 항목이 보인다.](docs/screenshots/settings.webp)
 
-### Performance
+휴대전화에서 화면이 끊기면 `설정 → 화면`에서 **가변 해상도**를 켜고, 그래픽 품질을 **낮음**, 최대 프레임을 **30 FPS**로 맞춰 보세요. 주행 중에는 렌더링 해상도와 그림자·반사 작업량을 조절하며, 정차 화면과 사진에서는 설정한 품질로 돌아갑니다.
 
-Start with **Settings → Video → Graphics** and enable **Adaptive resolution**. Low and a 30 FPS limit can help on phones. Auto is the default for new players. Adaptive changes the internal shading resolution, shadow resolution and reflection workload during driving. The chosen road and forest distances stay in place. The display is reconstructed across frames. Parked views and photos return to the preset’s full budget. Disabling adaptive resolution holds that preset’s pixel budget while moving and can be much slower.
+## 구현된 시스템
 
-On smaller touchscreens, Auto and Low cap the main render at 1.28 and 0.96 megapixels respectively. Supported browsers also load smaller versions of sky, building and distant landscape textures into graphics memory at these two settings. Road markings, signs, dashboard instruments and car textures keep their original detail. The download size stays the same. Switching to Medium or higher restores the larger textures progressively.
+### 끊기지 않는 도로와 위치 이동
 
-The frame rate display measures presented game frames during motion. It can show a dash when stopped. Leave the frame limit at 60 or above to test 60 Hz. Other GPU applications, the weather, the camera and power settings affect the result. The films use a fixed simulation step. Measure performance in the game on your own device.
+경로는 총 24,000 m, 구간 간격은 4,000 m입니다. 지도는 같은 경로의 고도를 표시하고 고가교·터널을 다른 색으로 표시합니다. `경로 지도 → 명소에서 출발`에는 섬 요새, 폭포, 고가교, 케이블카, 천문대, 등대 등 열 곳이 있습니다. 도착점으로 순간이동하는 대신 명소를 지나갈 수 있도록 가까운 도로 위에 차를 세워 줍니다.
 
-## Development
+![24 km 고도 그래프와 여섯 구간을 보여 주는 주행 경로 화면.](docs/screenshots/route.webp)
 
-The source archive includes the runtime files, original editable Blender projects, procedural geometry and sound scripts, tests and film tools. It omits generated builds, dependencies, temporary captures and external music files. The game already includes its own two playable tracks.
+### 주행, 손상, 기록
 
-Use Node.js 22.22 or a compatible recent Node.js release. Run these commands from the extracted project root. On Windows PowerShell, `npm.cmd` also works.
+- 자동차 데이터에는 엔진, 변속, 타이어 접지력, 조향 특성과 차체 형상이 따로 정의됩니다. `투어` 보조는 주행 라인 유지를 돕고, `스포츠`는 뒷바퀴 미끄러짐을 더 많이 허용합니다. 비는 열과 접지에 영향을 주므로 같은 코너에서도 제동 거리가 달라질 수 있습니다.
+- 타이어는 네 바퀴의 압력·가열·마모를 따로 계산합니다. 손상 위치는 HUD의 바퀴 그림에서 확인하며, 자유 주행에서 `R`을 눌러 복구합니다. 충돌은 차체, 유리, 램프와 가드레일에도 흔적을 남깁니다.
+- 타임 트라이얼의 구간 기록판은 기준 차량이나 이전 최고 기록과의 차이, 또는 해당 구간의 최고 속도를 표시합니다. 남은 거리를 실제 완주 기록인 것처럼 표시하지 않습니다. 자유 주행과 레이스의 결과는 타임 트라이얼 개인 최고 기록을 바꾸지 않습니다.
+- 사진 모드는 차를 포함한 장면을 고정하고 외부 및 실내 시점, 일몰과 오후 조명, 여러 초점 위치를 조합합니다. 사진에 화면 위의 메뉴나 터치 버튼은 들어가지 않습니다.
+
+![한국어 사진 모드. Falco R의 후방 사선과 조리개·초점 컨트롤이 보인다.](docs/screenshots/photo.webp)
+
+## 한국어판에서 바뀐 점
+
+- 로딩, 일시 정지, 차고, 지도와 명소, 레이스, 구간 기록, 사진 모드, 설정 및 터치 안내를 한국어로 표시합니다. 주요 버튼의 접근성 이름과 타이어 손상 경고도 번역했습니다.
+- 이탈리아어 지명은 메뉴와 HUD에 한글로 표시합니다. 원작에서 만든 도로 표지판, 차량 이름, 차체 로고와 실제 계기판 그래픽은 그대로입니다.
+- 한글 글꼴은 배포 파일에 포함되며 외부 글꼴 서버에 접속하지 않습니다. 기존 저장 키, 경주·주행 로직, 지형과 그래픽 자산은 바꾸지 않았습니다.
+
+## 개발과 빌드
+
+Node.js 22.22 이상(또는 호환되는 최신 버전)과 npm을 사용합니다. 명령은 저장소 루트에서 실행하세요.
 
 ```sh
 npm ci
-npm run dev
+npm run dev            # 터미널에 나온 로컬 주소에서 실행
+npm test               # 물리, 인터페이스, 경주 및 서버 로직 테스트
+npm run build:pages    # Pages 하위 경로용 정적 1인 빌드 → dist/
+npm run portable       # 서버 없이 열 수 있는 단일 HTML → play/Strada.html
 ```
 
-Open the local address printed by Vite. Run `npm run build` to create the static website in `dist/`. Run `npm run portable` to build the standalone HTML file in `play/`. That file embeds all geometry, surfaces, music, gallery images and executable code. It can be copied to another computer as a single file.
+- **Vite**로 번들링하며 **Three.js / WebGL 2**로 도로와 차량을 그립니다. `src/route.js`가 경로와 지형을, `src/drive.js`가 주행 물리를, `src/renderer.js`가 장면·조명·반사를 맡습니다.
+- 사진과 로딩 이미지는 `public/plates/`, 차량·지형 바이너리는 `public/models/`, 편집 가능한 Blender 파일은 `art/`에 있습니다. 에셋을 다시 만드는 도구는 일반 빌드에 필요하지 않습니다.
+- `src/ko.js`는 경로·차종 선택 등 화면에 표시하는 한국어 레이블을 모아 둡니다. 새 한글 화면 문구를 추가할 때는 `src/fonts/README.md`의 글꼴 서브셋 재생성 안내를 참고하세요.
+- GitHub Pages는 저장소의 **Settings → Pages → Source → GitHub Actions**를 선택한 다음 **Deploy Strada Korean edition** 워크플로를 수동으로 실행합니다. `build:pages`는 저장소 이름이 달라져도 동작하도록 상대 경로를 사용합니다.
+- 일반 `npm run build`로 만든 배포판에 2인 주행을 연결하는 방법과 별도 서버 요구사항은 [영문 README](README.en.md#running-a-private-server)에 있습니다. [영상 작업 노트](FILMS.md)는 원문을 보존했습니다.
 
-```sh
-npm test
-npm run verify:route
-npm run verify:portable
-node tools/check-canopy.mjs
-node tools/check-signs.mjs long
-node tools/check-audio.mjs --quick
-```
+## 기술 상세와 확인 범위
 
-`npm run verify:shaders` requires the Khronos `glslangValidator` executable on PATH or in `GLSLANG_VALIDATOR`. The optional browser checks use the installed Google Chrome and Playwright. `node tools/drive-check.mjs` tests the offline version silently. Set `WEBSITE` to a game URL to check a hosted build instead.
+| 영역 | 구현 위치 및 동작 |
+| --- | --- |
+| 경로·지형 | `src/route.js`의 경로를 기준으로 `src/landscape.js`와 작업 스레드가 80 m 단위로 주변 지형을 읽고 배치합니다. 지도와 고도 표시에도 동일한 경로 데이터가 쓰입니다. |
+| 차량·물리 | `src/drive.js`가 고정 간격으로 입력, 구동과 위치를 갱신합니다. `src/ride.js`, `src/casing.js`, `src/contact-trails.js`가 서스펜션과 타이어 상태, 접촉 흔적을 처리합니다. |
+| 렌더링·카메라 | `src/renderer.js`가 장면, 도로 반사, 실내 거울과 카메라를 그립니다. `src/fidelity.js`의 6단계 품질 설정에 화면 해상도와 표시 거리 예산이 있습니다. `src/lens.js`는 사진의 조리개와 초점을 처리합니다. |
+| 오디오 | `src/engine.js`와 `src/audio.js`에서 엔진, 노면, 날씨, 충돌 효과음 및 차량 안 음악을 다룹니다. 오디오 설정에서 효과음과 음악 볼륨을 따로 조절합니다. |
+| 정적 배포 | 약 92 MiB의 빌드에 게임 모델과 음원이 포함됩니다. 정적 호스팅에는 2인 서버나 DB를 배포하지 않습니다. 단일 HTML판은 에셋과 글꼴을 파일 안에 포함하고 브라우저에서 풀어 사용합니다. |
 
-### Running a private server
+자동 테스트 400개, 브라우저의 사이트 하위 경로 로딩 및 한글 차고·경로·레이스·타임 트라이얼·사진 메뉴, 가로 터치 UI, 오프라인 HTML 에셋 검사까지 확인했습니다. 물리 기기, Safari, 24 km 전체 주행, 별도 서버를 통한 2인 접속은 이 번역 검증에 포함하지 않았습니다.
 
-The portable file and a plain static host support solo play. To exercise multiplayer on one development machine, run the following after `npm ci`.
+## 원작과 라이선스
 
-```sh
-npm run build
-node tools/drive-preview.mjs
-```
-
-Open the temporary host URL printed in your terminal, then use a second browser profile for the invitation. The preview listens on the loopback interface and uses an in-memory SQLite database. Closing it clears test credentials. The checks below each start an isolated preview with disposable credentials. Run them one at a time after the build with Chrome installed. The interface and two-driver checks use hardware-accelerated WebGL.
-
-```sh
-# Seat admission, third-player rejection, network interruption and recovery
-node tools/check-link.mjs
-# Phone and desktop menus, audio sliders, touch layout and QR code size
-node tools/check-interface.mjs
-# Manual invitation entry, same-model cars, high-DPI phone, collision and repair
-node tools/check-duo.mjs --same --code --retina --reload-host --impact
-# Server relay without WebRTC, reload during play, impact and tyre damage
-node tools/check-duo.mjs --relay --reload --impact
-```
-
-For a separate deployment, serve `dist/` and the Worker in `server/index.js` from the same HTTPS origin. Bind the asset service as `ASSETS` and a D1 database as `DB`. Apply `server/drizzle/0000_private_drive.sql` once. Generate your own private launcher with `node tools/host-access.mjs https://your-site.example`. The command creates `STRADA-Privat.html` in your home directory and prints the digest for the server secret `STRADA_HOST_SHA256`. Keep the launcher outside the repository and deployment. Changing that secret invalidates the old host pass. Existing sessions keep their own seat credentials until closed or expired.
-
-The shipped Sites deployment uses the same content with an additional lossless geometry packing step. `tools/site-static.mjs` expects a separately initialized Sites checkout. `tools/check-site.mjs` verifies unpacked model and asset hashes against `dist/`. A standard static web server can use the regular `dist/` output directly.
-
-### Editing the world
-
-- `art/Verona.blend` contains the three player cars. `art/Lampglass.blend` holds the lamp optics. `art/Cockpits.blend` contains the three interiors. The corresponding Python scripts construct meshes in metres. Blender 5.2 was used to generate them.
-- `src/route.js` defines the road and terrain. A landscape worker streams 80 m packets. `src/renderer.js` coordinates light, road reflections, cabin mirrors and camera views. `src/fidelity.js` defines the six presets.
-- `src/drive.js` advances the simulation. `src/damage-core.js` computes panel deformation. `src/contact-trails.js` follows tyre contact positions. `src/engine.js` connects the real-time synthesizers to the AudioWorklet.
-- `src/instrument-type.js` holds the original vector legends. `src/cockpit-dials.js` draws the working instruments. `public/plates/` contains the owner’s nine Photo mode pictures.
-- Regenerate affected terrain tables with `node tools/crinale.mjs`, `node tools/riva.mjs` and `node tools/relief.mjs` after changing the route. Recheck pre-positioned props and bridges.
-- Scripts in `art/` include tool requirements. Some surface and music generators use a separate Python environment with NumPy, Pillow, SciPy, Numba, ModernGL or FFmpeg. They are unnecessary for playing or building from the included assets.
-
-To regenerate the cabins, run the following in a working copy. These commands recreate the editable scene and runtime export from the scripts, replacing manual edits to those outputs.
-
-```sh
-node tools/cockpit-layout.mjs
-blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/cockpit.py --
-```
-
-## Films
-
-The 40-second trailer uses all three cars, race cameras, a staged guardrail impact driven by the collision solver, the mountain pass and the final coastal road. The revised 30-second Falco cut has its own soundtrack. See [Film workflow](FILMS.md) for reproduction and credits. Include the relevant music credit and links when posting either film.
-
-## License
-
-The game code, original assets, procedural generators and Blender scenes are released under the [MIT license](LICENSE). The two separately licensed film tracks are not bundled. See [FILMS.md](FILMS.md) for the corresponding credits and links.
-
-Three.js and other libraries retain their own licences. The source kit includes [Three.js](THREE-LICENSE.txt) and [QR Code Generator](QR-LICENSE.txt) licence notices. The offline HTML and hosted edition include both notices.
+원작: **Leonxlnx와 Strada 기여자**. 게임과 원작 에셋은 [MIT](LICENSE) 조건을 따릅니다. [Three.js](THREE-LICENSE.txt), [QR Code Generator](QR-LICENSE.txt), [Noto Sans KR에서 파생한 한글 글꼴](public/licenses/OFL-NotoSansKR.txt)은 각 라이선스를 유지합니다. 별도 라이선스의 트레일러 음원은 포함하지 않습니다.
